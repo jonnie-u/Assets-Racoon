@@ -1,5 +1,4 @@
-using System;
-using Unity.Android.Gradle;
+using AssetsRacoon.Editor.MVVM.Views;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,10 +15,9 @@ public class Startup
         {
             return;
         }
-        // FBXフォルダが存在していれば実行しない
         if (!AssetDatabase.IsValidFolder(Constants.FBXFolder))
         {
-            EditorApplication.delayCall += SetupWizard.Open;
+            EditorApplication.delayCall += SetupWizardView.Open;
         }
     }
 }
