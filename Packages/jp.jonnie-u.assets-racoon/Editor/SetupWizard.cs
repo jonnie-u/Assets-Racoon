@@ -111,15 +111,15 @@ public class SetupWizard : EditorWindow
                     Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
                     MaterialProcessor.Process(materialPaths, shader);
 
-#if VRC_SDK3A_AVATARS
-                    GameObject avatar = AvatarProcessor.Process(fbxAssetPath);
-                    if (avatar != null)
+                    // VRChat SDK導入時はAvatarSetupBridgeがHandlerを登録している
+                    if (AvatarSetupHook.Handler != null)
                     {
-                        PhysBoneProcessor.Process(avatar);
+                        AvatarSetupHook.Handler(fbxAssetPath);
                     }
-#else
-                    Debug.LogWarning(Constants.WarnNoVRCSDK);
-#endif
+                    else
+                    {
+                        Debug.LogWarning(Constants.WarnNoVRCSDK);
+                    }
                 }
                 catch (System.Exception ex)
                 {

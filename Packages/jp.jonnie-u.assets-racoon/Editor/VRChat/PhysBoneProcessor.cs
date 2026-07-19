@@ -24,14 +24,31 @@ public static class PhysBoneProcessor
             return;
         }
 
-        var container = new GameObject(Constants.PhysBonesContainerName);
-        Undo.RegisterCreatedObjectUndo(container, "Create PhysBones Container");
-        container.transform.SetParent(avatarRoot.transform, false);
+        // 再実行時に重複しないよう、既存のPhysBonesコンテナがあれば再利用する
+        Transform containerTransform = avatarRoot.transform.Find(Constants.PhysBonesContainerName);
+        GameObject container;
+        if (containerTransform != null)
+        {
+            container = containerTransform.gameObject;
+        }
+        else
+        {
+            container = new GameObject(Constants.PhysBonesContainerName);
+            Undo.RegisterCreatedObjectUndo(container, "Create PhysBones Container");
+            container.transform.SetParent(avatarRoot.transform, false);
+        }
 
+        int createdCount = 0;
         foreach (Transform bone in roots)
         {
             string suffix = bone.name.Substring(Constants.PhysBoneRootPrefix.Length);
             string childName = string.IsNullOrEmpty(suffix) ? bone.name : suffix;
+
+            // 同名の設定が既にある場合はスキップ（冪等性の確保）
+            if (container.transform.Find(childName) != null)
+            {
+                continue;
+            }
 
             var child = new GameObject(childName);
             Undo.RegisterCreatedObjectUndo(child, "Create PhysBone");
@@ -39,9 +56,10 @@ public static class PhysBoneProcessor
 
             var physBone = Undo.AddComponent<VRCPhysBone>(child);
             physBone.rootTransform = bone;
+            createdCount++;
         }
 
-        Debug.Log($"PhysBoneの設定が完了しました: {roots.Count}件");
+        Debug.Log($"PhysBoneの設定が完了しました: {createdCount}件");
     }
 }
 #endif
