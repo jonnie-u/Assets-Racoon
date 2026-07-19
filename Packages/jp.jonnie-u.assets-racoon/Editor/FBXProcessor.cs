@@ -20,16 +20,22 @@ public static class FBXProcessor
         DirectoryUtility.CreateIfNotExists(materialsDirectory);
 
         string fileName = Path.GetFileName(fbxPath);
-        string destinationPath = Path.Combine(destinationDirectory, fileName).Replace("\\", "/");
+        string destinationPath = PathUtility.NormalizePath(Path.Combine(destinationDirectory, fileName));
 
         if (File.Exists(destinationPath))
         {
-            Debug.LogWarning($"同じ名前のFBXが既に存在します: {destinationPath}");
+            bool overwrite = EditorUtility.DisplayDialog(
+                Constants.ConfirmTitle,
+                string.Format(Constants.ConfirmOverwriteFBX, fileName),
+                Constants.ButtonOverwrite,
+                Constants.DialogCancel);
+            if (!overwrite)
+            {
+                extractedMaterialPaths = new List<string>();
+                return null; // signal cancel to caller
+            }
         }
-        else
-        {
-            File.Copy(fbxPath, destinationPath, true);
-        }
+        File.Copy(fbxPath, destinationPath, true);
 
         AssetDatabase.Refresh();
         ConfigureFBXImporter(destinationPath);
@@ -87,7 +93,11 @@ public static class FBXProcessor
             }
         }
 
-        AssetDatabase.Refresh();
+        if (extractedMaterialPaths.Count > 0)
+        {
+            AssetDatabase.WriteImportSettingsIfDirty(assetPath);
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+        }
         Debug.Log($"マテリアルの抽出が完了しました: {destinationPath}");
 
         return extractedMaterialPaths;

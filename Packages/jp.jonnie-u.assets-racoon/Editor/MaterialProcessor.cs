@@ -24,7 +24,7 @@ public static class MaterialProcessor
         }
 
         // テクスチャはパス（文字列）でマッチングし、一致したものだけロードする
-        string texturesFolder = Constants.TexturesFolder.TrimEnd('/');
+        string texturesFolder = Constants.TexturesFolder;
         List<string> texturePaths = AssetDatabase
             .FindAssets("t:Texture2D", new[] { texturesFolder })
             .Select(AssetDatabase.GUIDToAssetPath)

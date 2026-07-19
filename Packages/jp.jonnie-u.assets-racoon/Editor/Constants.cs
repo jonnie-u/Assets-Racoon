@@ -6,25 +6,31 @@ public static class Constants
     public static readonly string Title = "Initialize assets";
 
     // フォルダのパス
-    public static readonly string FBXFolder = "Assets/FBX/";
-    public static readonly string MaterialsFolder = "Assets/Materials/";
+    public static readonly string FBXFolder = "Assets/FBX";
+    public static readonly string MaterialsFolder = "Assets/Materials";
 
-    public static readonly string TexturesFolder = "Assets/Textures/";
+    public static readonly string TexturesFolder = "Assets/Textures";
 
     // エラーメッセージ
     public static readonly string ErrorTitle = "Error";
-    public static readonly string ErrorNoFBXPath = "FBXファイルを選択してください。";
 
     // ボタンテキスト
     public static readonly string OK = "OK";
-    public static readonly string ButtonSelectFBX = "FBXを選択";
     public static readonly string ButtonCancel = "Cancel";
     public static readonly string ButtonNext = "Next";
 
     // ダイアログメッセージ
     public static readonly string ErrorInvalidFBXPath =
-        "Please select both FBX file and Texture folder.";
-    public static readonly string ErrorMaterialExtraction = "マテリアルの抽出に失敗しました。";
+        "FBXファイルとテクスチャフォルダの両方を選択してください。";
+    public static readonly string ErrorPathNotFound =
+        "選択されたFBXファイルまたはテクスチャフォルダが見つかりません。もう一度選択してください。";
+
+    // FBX上書き確認ダイアログ
+    public static readonly string ConfirmTitle = "確認";
+    public static readonly string ConfirmOverwriteFBX =
+        "同じ名前のFBXが既に存在します。上書きしますか？\n{0}";
+    public static readonly string ButtonOverwrite = "上書き";
+    public static readonly string DialogCancel = "キャンセル";
 
     // シェーダー関連
     public static readonly string DefaultShaderName = "Standard";

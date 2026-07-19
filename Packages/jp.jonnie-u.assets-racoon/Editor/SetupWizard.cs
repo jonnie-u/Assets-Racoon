@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -10,6 +11,8 @@ public class SetupWizard : EditorWindow
 
     private string[] shaderNames;
     private int selectedShaderIndex;
+
+    private GUIStyle titleStyle, labelStyle, helpBoxStyle;
 
     [MenuItem("Tools/Setup Wizard")]
     public static void Open()
@@ -46,26 +49,48 @@ public class SetupWizard : EditorWindow
         }
     }
 
-    private void OnGUI()
+    private void EnsureStyles()
     {
-        // タイトル（左揃え）
-        GUIStyle titleStyle = new GUIStyle(EditorStyles.boldLabel)
+        if (titleStyle != null) return;
+
+        titleStyle = new GUIStyle(EditorStyles.boldLabel)
         {
             fontSize = 18,
             alignment = TextAnchor.MiddleLeft,
             padding = new RectOffset(10, 0, 10, 10), // 上下左右の余白
         };
+        labelStyle = new GUIStyle(EditorStyles.boldLabel)
+        {
+            fontSize = 12,
+            alignment = TextAnchor.MiddleLeft,
+            fixedWidth = 60, // ラベルの固定幅
+            fixedHeight = 26,
+        };
+        helpBoxStyle = new GUIStyle(EditorStyles.helpBox)
+        {
+            fontSize = 12, // テキストサイズを調整
+            alignment = TextAnchor.MiddleLeft,
+        };
+    }
+
+    private void OnGUI()
+    {
+        EnsureStyles();
+
+        // タイトル（左揃え）
         GUILayout.Label(Constants.Title, titleStyle);
 
         GUILayout.Space(12);
 
         // FBXファイル選択セクション
-        DrawFileSelector("FBX", ref selectedFBXPath, "fbx");
+        DrawSelector("FBX", ref selectedFBXPath, "No file selected",
+            () => EditorUtility.OpenFilePanel("Select FBX File", "", "fbx"));
 
         GUILayout.Space(10);
 
         // テクスチャフォルダ選択セクション
-        DrawFolderSelector("Textures", ref selectedTexturePath);
+        DrawSelector("Textures", ref selectedTexturePath, "No folder selected",
+            () => EditorUtility.OpenFolderPanel("Select Textures Folder", "", ""));
 
         GUILayout.Space(10);
 
@@ -89,60 +114,67 @@ public class SetupWizard : EditorWindow
             Close();
         }
 
-        if (GUILayout.Button(Constants.ButtonNext, GUILayout.Height(26), GUILayout.Width(80)))
+        bool runSetup = GUILayout.Button(Constants.ButtonNext, GUILayout.Height(26), GUILayout.Width(80));
+        GUILayout.EndHorizontal();
+
+        if (runSetup)
         {
-            if (string.IsNullOrEmpty(selectedFBXPath) || string.IsNullOrEmpty(selectedTexturePath))
+            RunSetup();
+        }
+    }
+
+    private void RunSetup()
+    {
+        if (string.IsNullOrEmpty(selectedFBXPath) || string.IsNullOrEmpty(selectedTexturePath))
+        {
+            EditorUtility.DisplayDialog(Constants.ErrorTitle, Constants.ErrorInvalidFBXPath, Constants.OK);
+            return;
+        }
+        if (!File.Exists(selectedFBXPath) || !Directory.Exists(selectedTexturePath))
+        {
+            EditorUtility.DisplayDialog(Constants.ErrorTitle, Constants.ErrorPathNotFound, Constants.OK);
+            return;
+        }
+
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.IncrementCurrentGroup();
+        Undo.SetCurrentGroupName("Assets Racoon Setup");
+        try
+        {
+            TextureProcessor.Process(selectedTexturePath);
+
+            string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
+            if (fbxAssetPath == null) // ユーザーが上書き確認をキャンセルした
+                return;
+
+            Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
+            MaterialProcessor.Process(materialPaths, shader);
+
+            // VRChat SDK導入時はAvatarSetupBridgeがHandlerを登録している
+            if (AvatarSetupHook.Handler != null)
             {
-                EditorUtility.DisplayDialog(
-                    Constants.ErrorTitle,
-                    Constants.ErrorNoFBXPath,
-                    Constants.OK
-                );
+                AvatarSetupHook.Handler(fbxAssetPath);
             }
             else
             {
-                // Process Textures
-                TextureProcessor.Process(selectedTexturePath);
-
-                try
-                {
-                    string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
-
-                    Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
-                    MaterialProcessor.Process(materialPaths, shader);
-
-                    // VRChat SDK導入時はAvatarSetupBridgeがHandlerを登録している
-                    if (AvatarSetupHook.Handler != null)
-                    {
-                        AvatarSetupHook.Handler(fbxAssetPath);
-                    }
-                    else
-                    {
-                        Debug.LogWarning(Constants.WarnNoVRCSDK);
-                    }
-                }
-                catch (System.Exception ex)
-                {
-                    Debug.LogException(ex);
-                }
-
-                Close();
+                Debug.LogWarning(Constants.WarnNoVRCSDK);
             }
+
+            Close();
         }
-        GUILayout.EndHorizontal();
+        catch (System.Exception ex)
+        {
+            Debug.LogException(ex);
+        }
+        finally
+        {
+            Undo.CollapseUndoOperations(undoGroup);
+        }
     }
 
-    private void DrawFileSelector(string label, ref string path, string extension)
+    private void DrawSelector(string label, ref string path, string placeholder, System.Func<string> picker)
     {
         GUILayout.BeginHorizontal();
-
-        GUIStyle labelStyle = new GUIStyle(EditorStyles.boldLabel)
-        {
-            fontSize = 12,
-            alignment = TextAnchor.MiddleLeft,
-            fixedWidth = 60, // ラベルの固定幅
-            fixedHeight = 26,
-        };
 
         // ラベル
         GUILayout.Label(label, labelStyle);
@@ -150,72 +182,13 @@ public class SetupWizard : EditorWindow
         // 「Choose」ボタン
         if (GUILayout.Button("Choose", GUILayout.Height(26), GUILayout.Width(80)))
         {
-            string selectedPath = EditorUtility.OpenFilePanel(
-                $"Select {label} File",
-                "",
-                extension
-            );
-            if (!string.IsNullOrEmpty(selectedPath))
-            {
-                path = selectedPath;
-            }
+            string selected = picker();
+            if (!string.IsNullOrEmpty(selected)) path = selected;
         }
 
         // 選択されたパスの表示 (helpBox サイズ調整)
-        GUIStyle helpBoxStyle = new GUIStyle(EditorStyles.helpBox)
-        {
-            fontSize = 12, // テキストサイズを調整
-            alignment = TextAnchor.MiddleLeft,
-        };
-        GUILayout.Label(
-            !string.IsNullOrEmpty(path) ? path : "No file selected",
-            helpBoxStyle,
-            GUILayout.Height(26), // 高さ調整
-            GUILayout.ExpandWidth(true)
-        // GUILayout.Width(180) // 幅を適宜調整
-        );
-
-        GUILayout.EndHorizontal();
-    }
-
-    private void DrawFolderSelector(string label, ref string path)
-    {
-        GUILayout.BeginHorizontal();
-
-        GUIStyle labelStyle = new GUIStyle(EditorStyles.boldLabel)
-        {
-            fontSize = 12,
-            alignment = TextAnchor.MiddleLeft,
-            fixedWidth = 60, // ラベルの固定幅
-            fixedHeight = 26,
-        };
-
-        // ラベル
-        GUILayout.Label(label, labelStyle); // ラベルの幅を調整
-
-        // 「Choose」ボタン
-        if (GUILayout.Button("Choose", GUILayout.Height(26), GUILayout.Width(80)))
-        {
-            string selectedPath = EditorUtility.OpenFolderPanel($"Select {label} Folder", "", "");
-            if (!string.IsNullOrEmpty(selectedPath))
-            {
-                path = selectedPath;
-            }
-        }
-
-        // 選択されたフォルダのパスの表示 (helpBox サイズ調整)
-        GUIStyle helpBoxStyle = new GUIStyle(EditorStyles.helpBox)
-        {
-            fontSize = 12, // テキストサイズを調整
-            alignment = TextAnchor.MiddleLeft,
-        };
-        GUILayout.Label(
-            !string.IsNullOrEmpty(path) ? path : "No folder selected",
-            helpBoxStyle,
-            GUILayout.Height(26), // 高さ調整
-            GUILayout.ExpandWidth(true)
-        // GUILayout.Width(180), // 幅を適宜調整
-        );
+        GUILayout.Label(string.IsNullOrEmpty(path) ? placeholder : path,
+            helpBoxStyle, GUILayout.Height(26), GUILayout.ExpandWidth(true));
 
         GUILayout.EndHorizontal();
     }

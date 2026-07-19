@@ -38,17 +38,23 @@ public static class PhysBoneProcessor
             container.transform.SetParent(avatarRoot.transform, false);
         }
 
+        // 再実行時に重複しないよう、既存のPhysBoneが参照しているTransformを収集する
+        var existingRoots = new HashSet<Transform>(
+            container.GetComponentsInChildren<VRCPhysBone>(true)
+                .Where(pb => pb.rootTransform != null)
+                .Select(pb => pb.rootTransform));
+
         int createdCount = 0;
         foreach (Transform bone in roots)
         {
-            string suffix = bone.name.Substring(Constants.PhysBoneRootPrefix.Length);
-            string childName = string.IsNullOrEmpty(suffix) ? bone.name : suffix;
-
-            // 同名の設定が既にある場合はスキップ（冪等性の確保）
-            if (container.transform.Find(childName) != null)
+            if (existingRoots.Contains(bone))
             {
-                continue;
+                continue; // このボーンには既にPhysBoneが設定済み（冪等性の確保）
             }
+
+            string suffix = bone.name.Substring(Constants.PhysBoneRootPrefix.Length);
+            string baseName = string.IsNullOrEmpty(suffix) ? bone.name : suffix;
+            string childName = GameObjectUtility.GetUniqueNameForSibling(container.transform, baseName);
 
             var child = new GameObject(childName);
             Undo.RegisterCreatedObjectUndo(child, "Create PhysBone");
@@ -56,6 +62,8 @@ public static class PhysBoneProcessor
 
             var physBone = Undo.AddComponent<VRCPhysBone>(child);
             physBone.rootTransform = bone;
+
+            existingRoots.Add(bone);
             createdCount++;
         }
 
