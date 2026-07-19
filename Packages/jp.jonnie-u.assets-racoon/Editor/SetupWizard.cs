@@ -136,6 +136,23 @@ public class SetupWizard : EditorWindow
             return;
         }
 
+        // 書き込みを始める前に、上書き確認をユーザーに委ねる
+        // （TextureProcessor等が実行された後だと、キャンセル時に中途半端な状態が残ってしまう）
+        string destinationPath = PathUtility.NormalizePath(
+            Path.Combine(Constants.FBXFolder, Path.GetFileName(selectedFBXPath)));
+        if (File.Exists(destinationPath))
+        {
+            bool overwrite = EditorUtility.DisplayDialog(
+                Constants.ConfirmTitle,
+                string.Format(Constants.ConfirmOverwriteFBX, Path.GetFileName(selectedFBXPath)),
+                Constants.ButtonOverwrite,
+                Constants.DialogCancel);
+            if (!overwrite)
+            {
+                return; // 何もコピーせずに中断（ウィザードは開いたまま）
+            }
+        }
+
         int undoGroup = Undo.GetCurrentGroup();
         Undo.IncrementCurrentGroup();
         Undo.SetCurrentGroupName("Assets Racoon Setup");
@@ -144,8 +161,6 @@ public class SetupWizard : EditorWindow
             TextureProcessor.Process(selectedTexturePath);
 
             string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
-            if (fbxAssetPath == null) // ユーザーが上書き確認をキャンセルした
-                return;
 
             Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
             MaterialProcessor.Process(materialPaths, shader);

@@ -8,6 +8,9 @@ public static class FBXProcessor
     /// <summary>
     /// 指定されたファイルをAsettsにコピーしVRChat向けの設定を行う
     /// </summary>
+    /// <remarks>
+    /// 上書き確認は呼び出し元（SetupWizard）で事前に行う想定のため、ここでは無条件にコピーする
+    /// </remarks>
     /// <param name="fbxPath">FBXファイルのパス</param>
     /// <param name="extractedMaterialPaths">抽出に成功したマテリアルのAssetsパス一覧</param>
     /// <returns>Assets内に配置されたFBXのパス</returns>
@@ -22,19 +25,6 @@ public static class FBXProcessor
         string fileName = Path.GetFileName(fbxPath);
         string destinationPath = PathUtility.NormalizePath(Path.Combine(destinationDirectory, fileName));
 
-        if (File.Exists(destinationPath))
-        {
-            bool overwrite = EditorUtility.DisplayDialog(
-                Constants.ConfirmTitle,
-                string.Format(Constants.ConfirmOverwriteFBX, fileName),
-                Constants.ButtonOverwrite,
-                Constants.DialogCancel);
-            if (!overwrite)
-            {
-                extractedMaterialPaths = new List<string>();
-                return null; // signal cancel to caller
-            }
-        }
         File.Copy(fbxPath, destinationPath, true);
 
         AssetDatabase.Refresh();
