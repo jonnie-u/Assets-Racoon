@@ -17,6 +17,11 @@ public static class MaterialProcessor
             return;
         }
 
+        if (shader == null)
+        {
+            Debug.LogWarning(Constants.WarnShaderNotFound);
+        }
+
         string texturesFolder = Constants.TexturesFolder.TrimEnd('/');
         string[] textureGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { texturesFolder });
         List<Texture2D> textures = textureGuids
@@ -32,23 +37,19 @@ public static class MaterialProcessor
                 continue;
             }
 
-            if (shader == null)
-            {
-                Debug.LogWarning(Constants.WarnShaderNotFound);
-            }
-            else
+            if (shader != null)
             {
                 mat.shader = shader;
             }
 
             Texture2D matched = FindBestTextureMatch(mat.name, textures);
-            if (matched != null)
-            {
-                mat.SetTexture(Constants.MainTexProperty, matched);
-            }
-            else
+            if (matched == null)
             {
                 Debug.Log($"マテリアル「{mat.name}」に一致するテクスチャが見つかりませんでした。");
+            }
+            else if (mat.HasProperty(Constants.MainTexProperty))
+            {
+                mat.SetTexture(Constants.MainTexProperty, matched);
             }
 
             EditorUtility.SetDirty(mat);

@@ -23,7 +23,7 @@ public static class AvatarProcessor
     /// <returns>シーンに配置されたアバターのインスタンス</returns>
     public static GameObject Process(string fbxAssetPath)
     {
-        Object prefabAsset = AssetDatabase.LoadAssetAtPath<Object>(fbxAssetPath);
+        GameObject prefabAsset = AssetDatabase.LoadAssetAtPath<GameObject>(fbxAssetPath);
         if (prefabAsset == null)
         {
             Debug.LogError($"FBXアセットが読み込めませんでした: {fbxAssetPath}");
