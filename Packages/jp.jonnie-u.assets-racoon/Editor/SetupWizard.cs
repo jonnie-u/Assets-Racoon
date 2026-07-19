@@ -1,23 +1,49 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class SetupWizard : EditorWindow
 {
     private string selectedFBXPath = "";
     private string selectedTexturePath = "";
 
+    private string[] shaderNames;
+    private int selectedShaderIndex;
+
     [MenuItem("Tools/Setup Wizard")]
     public static void Open()
     {
         var window = GetWindow<SetupWizard>(Constants.ApplicationName);
-        window.minSize = new Vector2(400, 300);
+        window.minSize = new Vector2(400, 340);
         window.position = new Rect(
             (Screen.currentResolution.width - 400) / 2,
-            (Screen.currentResolution.height - 300) / 2,
+            (Screen.currentResolution.height - 340) / 2,
             400,
-            300
+            340
         );
+    }
+
+    private void OnEnable()
+    {
+        // プロジェクト内のシェーダーを列挙（内部用のHidden/シェーダーは除外）
+        shaderNames = ShaderUtil.GetAllShaderInfo()
+            .Select(info => info.name)
+            .Where(name => !name.StartsWith("Hidden/"))
+            .Distinct()
+            .OrderBy(name => name, System.StringComparer.Ordinal)
+            .ToArray();
+
+        if (shaderNames.Length == 0)
+        {
+            shaderNames = new[] { Constants.DefaultShaderName };
+        }
+
+        selectedShaderIndex = System.Array.IndexOf(shaderNames, Constants.DefaultShaderName);
+        if (selectedShaderIndex < 0)
+        {
+            selectedShaderIndex = 0;
+        }
     }
 
     private void OnGUI()
@@ -40,6 +66,11 @@ public class SetupWizard : EditorWindow
 
         // テクスチャフォルダ選択セクション
         DrawFolderSelector("Textures", ref selectedTexturePath);
+
+        GUILayout.Space(10);
+
+        // シェーダー選択セクション
+        selectedShaderIndex = EditorGUILayout.Popup("Shader", selectedShaderIndex, shaderNames);
 
         GUILayout.Space(20);
 
@@ -73,7 +104,28 @@ public class SetupWizard : EditorWindow
                 // Process Textures
                 TextureProcessor.Process(selectedTexturePath);
 
-                FBXProcessor.Process(selectedFBXPath);
+                try
+                {
+                    string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
+
+                    Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
+                    MaterialProcessor.Process(materialPaths, shader);
+
+#if VRC_SDK3A_AVATARS
+                    GameObject avatar = AvatarProcessor.Process(fbxAssetPath);
+                    if (avatar != null)
+                    {
+                        PhysBoneProcessor.Process(avatar);
+                    }
+#else
+                    Debug.LogWarning(Constants.WarnNoVRCSDK);
+#endif
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+
                 Close();
             }
         }

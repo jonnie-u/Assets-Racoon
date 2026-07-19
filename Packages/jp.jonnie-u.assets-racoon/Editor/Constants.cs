@@ -25,4 +25,23 @@ public static class Constants
     public static readonly string ErrorInvalidFBXPath =
         "Please select both FBX file and Texture folder.";
     public static readonly string ErrorMaterialExtraction = "マテリアルの抽出に失敗しました。";
+
+    // シェーダー関連
+    public static readonly string DefaultShaderName = "Standard";
+    public static readonly string MainTexProperty = "_MainTex";
+
+    // VRChat関連の命名規則
+    public static readonly string VisemeBlendShapePrefix = "vrc.v_";
+    public static readonly string PhysBoneRootPrefix = "pb_root_";
+    public static readonly string PhysBonesContainerName = "PhysBones";
+
+    // 警告・情報メッセージ
+    public static readonly string WarnShaderNotFound =
+        "選択されたシェーダーが見つかりませんでした。シェーダーの変更をスキップします。";
+    public static readonly string WarnNoVRCSDK =
+        "VRChat SDK (com.vrchat.avatars) が導入されていないため、アバターとPhysBoneの設定をスキップしました。";
+    public static readonly string WarnNoVisemeBlendShapes =
+        "vrc.v_ から始まるBlendShapeが見つからなかったため、LipSyncはDefaultのままにします。";
+    public static readonly string InfoNoPhysBoneRoots =
+        "pb_root_ から始まるボーンが見つからなかったため、PhysBoneの設定をスキップしました。";
 }
