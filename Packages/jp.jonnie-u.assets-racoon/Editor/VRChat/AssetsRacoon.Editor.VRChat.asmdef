@@ -1,0 +1,28 @@
+{
+    "name": "AssetsRacoon.Editor.VRChat",
+    "references": [
+        "AssetsRacoon.Editor",
+        "VRC.SDKBase",
+        "VRC.SDK3A",
+        "VRC.SDK3.Dynamics.PhysBone"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "VRC_SDK3A_AVATARS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.avatars",
+            "expression": "",
+            "define": "VRC_SDK3A_AVATARS"
+        }
+    ],
+    "noEngineReferences": false
+}
