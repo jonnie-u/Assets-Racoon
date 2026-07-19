@@ -8,6 +8,9 @@ public static class FBXProcessor
     /// <summary>
     /// 指定されたファイルをAsettsにコピーしVRChat向けの設定を行う
     /// </summary>
+    /// <remarks>
+    /// 上書き確認は呼び出し元（SetupWizard）で事前に行う想定のため、ここでは無条件にコピーする
+    /// </remarks>
     /// <param name="fbxPath">FBXファイルのパス</param>
     /// <param name="extractedMaterialPaths">抽出に成功したマテリアルのAssetsパス一覧</param>
     /// <returns>Assets内に配置されたFBXのパス</returns>
@@ -20,16 +23,9 @@ public static class FBXProcessor
         DirectoryUtility.CreateIfNotExists(materialsDirectory);
 
         string fileName = Path.GetFileName(fbxPath);
-        string destinationPath = Path.Combine(destinationDirectory, fileName).Replace("\\", "/");
+        string destinationPath = PathUtility.NormalizePath(Path.Combine(destinationDirectory, fileName));
 
-        if (File.Exists(destinationPath))
-        {
-            Debug.LogWarning($"同じ名前のFBXが既に存在します: {destinationPath}");
-        }
-        else
-        {
-            File.Copy(fbxPath, destinationPath, true);
-        }
+        File.Copy(fbxPath, destinationPath, true);
 
         AssetDatabase.Refresh();
         ConfigureFBXImporter(destinationPath);
@@ -87,7 +83,11 @@ public static class FBXProcessor
             }
         }
 
-        AssetDatabase.Refresh();
+        if (extractedMaterialPaths.Count > 0)
+        {
+            AssetDatabase.WriteImportSettingsIfDirty(assetPath);
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+        }
         Debug.Log($"マテリアルの抽出が完了しました: {destinationPath}");
 
         return extractedMaterialPaths;
