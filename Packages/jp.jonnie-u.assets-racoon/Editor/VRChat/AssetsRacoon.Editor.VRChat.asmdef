@@ -1,5 +1,6 @@
 {
     "name": "AssetsRacoon.Editor.VRChat",
+    "rootNamespace": "AssetsRacoon.Editor.VRChat",
     "references": [
         "AssetsRacoon.Editor",
         "VRC.SDKBase",

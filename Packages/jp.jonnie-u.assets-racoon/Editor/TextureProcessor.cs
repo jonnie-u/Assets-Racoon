@@ -2,41 +2,44 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-public static class TextureProcessor
+namespace AssetsRacoon.Editor
 {
-    /// <summary>
-    /// 指定されたフォルダ内のすべてのファイルをAssetsにコピーする
-    /// </summary>
-    /// <param name="folderPath">テクスチャのフォルダパス</param>
-    public static void Process(string folderPath)
+    public static class TextureProcessor
     {
-        DirectoryUtility.CreateIfNotExists(Constants.TexturesFolder);
-
-        string sourceRoot = Path.GetFullPath(folderPath);
-        string[] files = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
-        string[] allowedExtensions = { ".png", ".jpg", ".jpeg", ".tga", ".psd" };
-
-        foreach (string file in files)
+        /// <summary>
+        /// 指定されたフォルダ内のすべてのファイルをAssetsにコピーする
+        /// </summary>
+        /// <param name="folderPath">テクスチャのフォルダパス</param>
+        public static void Process(string folderPath)
         {
-            string extension = Path.GetExtension(file).ToLower();
-            if (!System.Array.Exists(allowedExtensions, ext => ext == extension))
-                continue;
+            DirectoryUtility.CreateIfNotExists(Constants.TexturesFolder);
 
-            string relative = Path.GetRelativePath(sourceRoot, Path.GetFullPath(file));
-            string destinationFile = PathUtility.NormalizePath(
-                Path.Combine(Constants.TexturesFolder, relative));
+            string sourceRoot = Path.GetFullPath(folderPath);
+            string[] files = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
+            string[] allowedExtensions = { ".png", ".jpg", ".jpeg", ".tga", ".psd" };
 
-            try
+            foreach (string file in files)
             {
-                DirectoryUtility.CreateIfNotExists(Path.GetDirectoryName(destinationFile));
-                File.Copy(file, destinationFile, overwrite: true);
+                string extension = Path.GetExtension(file).ToLower();
+                if (!System.Array.Exists(allowedExtensions, ext => ext == extension))
+                    continue;
+
+                string relative = Path.GetRelativePath(sourceRoot, Path.GetFullPath(file));
+                string destinationFile = PathUtility.NormalizePath(
+                    Path.Combine(Constants.TexturesFolder, relative));
+
+                try
+                {
+                    DirectoryUtility.CreateIfNotExists(Path.GetDirectoryName(destinationFile));
+                    File.Copy(file, destinationFile, overwrite: true);
+                }
+                catch (IOException ex)
+                {
+                    Debug.LogError($"Failed to copy {relative}: {ex.Message}");
+                }
             }
-            catch (IOException ex)
-            {
-                Debug.LogError($"Failed to copy {relative}: {ex.Message}");
-            }
+
+            AssetDatabase.Refresh();
         }
-
-        AssetDatabase.Refresh();
     }
 }

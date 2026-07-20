@@ -1,12 +1,15 @@
 using System.IO;
 
-public static class DirectoryUtility
+namespace AssetsRacoon.Editor
 {
-    public static void CreateIfNotExists(string path)
+    public static class DirectoryUtility
     {
-        if (!Directory.Exists(path))
+        public static void CreateIfNotExists(string path)
         {
-            Directory.CreateDirectory(path);
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
         }
     }
 }

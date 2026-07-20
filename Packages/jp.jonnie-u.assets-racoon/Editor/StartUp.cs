@@ -1,23 +1,26 @@
 using UnityEditor;
 using UnityEngine;
 
-[InitializeOnLoad]
-public class Startup
+namespace AssetsRacoon.Editor
 {
-    static Startup()
+    [InitializeOnLoad]
+    public class Startup
     {
-        if (Application.isBatchMode)
+        static Startup()
         {
-            return;
-        }
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
-        {
-            return;
-        }
-        // FBXフォルダが存在していれば実行しない
-        if (!AssetDatabase.IsValidFolder(Constants.FBXFolder))
-        {
-            EditorApplication.delayCall += SetupWizard.Open;
+            if (Application.isBatchMode)
+            {
+                return;
+            }
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+            // FBXフォルダが存在していれば実行しない
+            if (!AssetDatabase.IsValidFolder(Constants.FBXFolder))
+            {
+                EditorApplication.delayCall += SetupWizard.Open;
+            }
         }
     }
 }
