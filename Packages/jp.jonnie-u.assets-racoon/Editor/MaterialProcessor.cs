@@ -13,7 +13,8 @@ namespace AssetsRacoon.Editor
         /// </summary>
         /// <param name="materialAssetPaths">対象となるマテリアルのAssetsパス一覧</param>
         /// <param name="shader">適用するシェーダー（nullの場合はシェーダー変更をスキップ）</param>
-        public static void Process(List<string> materialAssetPaths, Shader shader)
+        /// <param name="avatarName">テクスチャ探索の対象となるアバター名（このアバターのTexturesフォルダのみを探索する）</param>
+        public static void Process(List<string> materialAssetPaths, Shader shader, string avatarName)
         {
             if (materialAssetPaths == null || materialAssetPaths.Count == 0)
             {
@@ -26,7 +27,7 @@ namespace AssetsRacoon.Editor
             }
 
             // テクスチャはパス（文字列）でマッチングし、一致したものだけロードする
-            string texturesFolder = Constants.TexturesFolder;
+            string texturesFolder = AvatarPaths.GetTexturesFolder(avatarName);
             List<string> texturePaths = AssetDatabase
                 .FindAssets("t:Texture2D", new[] { texturesFolder })
                 .Select(AssetDatabase.GUIDToAssetPath)

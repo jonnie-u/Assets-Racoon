@@ -7,12 +7,6 @@ namespace AssetsRacoon.Editor
         // タイトル
         public static readonly string Title = "Initialize assets";
 
-        // フォルダのパス
-        public static readonly string FBXFolder = "Assets/FBX";
-        public static readonly string MaterialsFolder = "Assets/Materials";
-
-        public static readonly string TexturesFolder = "Assets/Textures";
-
         // エラーメッセージ
         public static readonly string ErrorTitle = "Error";
 

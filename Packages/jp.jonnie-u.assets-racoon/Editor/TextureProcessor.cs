@@ -10,9 +10,11 @@ namespace AssetsRacoon.Editor
         /// 指定されたフォルダ内のすべてのファイルをAssetsにコピーする
         /// </summary>
         /// <param name="folderPath">テクスチャのフォルダパス</param>
-        public static void Process(string folderPath)
+        /// <param name="avatarName">コピー先のアバター名（Assets/<アバター名>/Textures に展開する）</param>
+        public static void Process(string folderPath, string avatarName)
         {
-            DirectoryUtility.CreateIfNotExists(Constants.TexturesFolder);
+            string texturesFolder = AvatarPaths.GetTexturesFolder(avatarName);
+            DirectoryUtility.CreateIfNotExists(texturesFolder);
 
             string sourceRoot = Path.GetFullPath(folderPath);
             string[] files = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
@@ -26,7 +28,7 @@ namespace AssetsRacoon.Editor
 
                 string relative = Path.GetRelativePath(sourceRoot, Path.GetFullPath(file));
                 string destinationFile = PathUtility.NormalizePath(
-                    Path.Combine(Constants.TexturesFolder, relative));
+                    Path.Combine(texturesFolder, relative));
 
                 try
                 {

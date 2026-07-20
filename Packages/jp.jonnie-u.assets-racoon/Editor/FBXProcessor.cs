@@ -14,12 +14,13 @@ namespace AssetsRacoon.Editor
         /// 上書き確認は呼び出し元（SetupWizard）で事前に行う想定のため、ここでは無条件にコピーする
         /// </remarks>
         /// <param name="fbxPath">FBXファイルのパス</param>
+        /// <param name="avatarName">展開先のアバター名（Assets/<アバター名>/FBX・Materials に展開する）</param>
         /// <param name="extractedMaterialPaths">抽出に成功したマテリアルのAssetsパス一覧</param>
         /// <returns>Assets内に配置されたFBXのパス</returns>
-        public static string Process(string fbxPath, out List<string> extractedMaterialPaths)
+        public static string Process(string fbxPath, string avatarName, out List<string> extractedMaterialPaths)
         {
-            string destinationDirectory = Constants.FBXFolder;
-            string materialsDirectory = Constants.MaterialsFolder;
+            string destinationDirectory = AvatarPaths.GetFBXFolder(avatarName);
+            string materialsDirectory = AvatarPaths.GetMaterialsFolder(avatarName);
 
             DirectoryUtility.CreateIfNotExists(destinationDirectory);
             DirectoryUtility.CreateIfNotExists(materialsDirectory);

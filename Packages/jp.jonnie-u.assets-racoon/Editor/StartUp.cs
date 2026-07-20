@@ -16,11 +16,21 @@ namespace AssetsRacoon.Editor
             {
                 return;
             }
-            // FBXフォルダが存在していれば実行しない
-            if (!AssetDatabase.IsValidFolder(Constants.FBXFolder))
+            // このプロジェクトで既にセットアップが完了していれば実行しない
+            if (EditorPrefs.GetBool(SetupCompletedKey, false))
             {
-                EditorApplication.delayCall += SetupWizard.Open;
+                return;
             }
+
+            EditorApplication.delayCall += SetupWizard.Open;
         }
+
+        /// <summary>
+        /// セットアップ完了フラグのEditorPrefsキー。
+        /// EditorPrefsはマシン単位で共有されるため、プロジェクト固有のproductGUIDを含めることで
+        /// 別プロジェクトを開いた際に誤って完了扱いにならないようにする。
+        /// </summary>
+        internal static string SetupCompletedKey =>
+            $"AssetsRacoon.SetupCompleted.{PlayerSettings.productGUID}";
     }
 }

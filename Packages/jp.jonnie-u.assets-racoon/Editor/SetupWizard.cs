@@ -143,10 +143,12 @@ namespace AssetsRacoon.Editor
                 return;
             }
 
+            string avatarName = AvatarPaths.SanitizeAvatarName(Path.GetFileNameWithoutExtension(selectedFBXPath));
+
             // 書き込みを始める前に、上書き確認をユーザーに委ねる
             // （TextureProcessor等が実行された後だと、キャンセル時に中途半端な状態が残ってしまう）
             string destinationPath = PathUtility.NormalizePath(
-                Path.Combine(Constants.FBXFolder, Path.GetFileName(selectedFBXPath)));
+                Path.Combine(AvatarPaths.GetFBXFolder(avatarName), Path.GetFileName(selectedFBXPath)));
             if (File.Exists(destinationPath))
             {
                 bool overwrite = EditorUtility.DisplayDialog(
@@ -165,12 +167,12 @@ namespace AssetsRacoon.Editor
             Undo.SetCurrentGroupName("Assets Racoon Setup");
             try
             {
-                TextureProcessor.Process(selectedTexturePath);
+                TextureProcessor.Process(selectedTexturePath, avatarName);
 
-                string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
+                string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, avatarName, out List<string> materialPaths);
 
                 Shader shader = Shader.Find(selectedShaderName);
-                MaterialProcessor.Process(materialPaths, shader);
+                MaterialProcessor.Process(materialPaths, shader, avatarName);
 
                 // VRChat SDK導入時はAvatarSetupBridgeがHandlerを登録している
                 if (AvatarSetupHook.Handler != null)
@@ -182,6 +184,7 @@ namespace AssetsRacoon.Editor
                     Debug.LogWarning(Constants.WarnNoVRCSDK);
                 }
 
+                EditorPrefs.SetBool(Startup.SetupCompletedKey, true);
                 Close();
             }
             catch (System.Exception ex)
