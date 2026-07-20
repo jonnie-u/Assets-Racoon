@@ -8,11 +8,12 @@ namespace AssetsRacoon.Editor
 {
     public class SetupWizard : EditorWindow
     {
-        private string selectedFBXPath = "";
-        private string selectedTexturePath = "";
+        [SerializeField] private string selectedFBXPath = "";
+        [SerializeField] private string selectedTexturePath = "";
+        [SerializeField] private string selectedShaderName = ""; // ドメインリロードをまたいで保持する
 
-        private string[] shaderNames;
-        private int selectedShaderIndex;
+        private string[] shaderNames;        // OnEnableで再構築される（シリアライズしない）
+        private int selectedShaderIndex;     // 実行時のインデックス（シリアライズしない）
 
         private GUIStyle titleStyle, labelStyle, helpBoxStyle;
 
@@ -44,11 +45,14 @@ namespace AssetsRacoon.Editor
                 shaderNames = new[] { Constants.DefaultShaderName };
             }
 
-            selectedShaderIndex = System.Array.IndexOf(shaderNames, Constants.DefaultShaderName);
+            // シリアライズされたシェーダー名からインデックスを復元する（見つからなければデフォルトへフォールバック）
+            string target = string.IsNullOrEmpty(selectedShaderName) ? Constants.DefaultShaderName : selectedShaderName;
+            selectedShaderIndex = System.Array.IndexOf(shaderNames, target);
             if (selectedShaderIndex < 0)
             {
-                selectedShaderIndex = 0;
+                selectedShaderIndex = System.Math.Max(0, System.Array.IndexOf(shaderNames, Constants.DefaultShaderName));
             }
+            selectedShaderName = shaderNames[selectedShaderIndex];
         }
 
         private void EnsureStyles()
@@ -98,6 +102,7 @@ namespace AssetsRacoon.Editor
 
             // シェーダー選択セクション
             selectedShaderIndex = EditorGUILayout.Popup("Shader", selectedShaderIndex, shaderNames);
+            selectedShaderName = shaderNames[selectedShaderIndex];
 
             GUILayout.Space(20);
 
@@ -164,7 +169,7 @@ namespace AssetsRacoon.Editor
 
                 string fbxAssetPath = FBXProcessor.Process(selectedFBXPath, out List<string> materialPaths);
 
-                Shader shader = Shader.Find(shaderNames[selectedShaderIndex]);
+                Shader shader = Shader.Find(selectedShaderName);
                 MaterialProcessor.Process(materialPaths, shader);
 
                 // VRChat SDK導入時はAvatarSetupBridgeがHandlerを登録している
