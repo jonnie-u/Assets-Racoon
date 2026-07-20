@@ -1,7 +1,7 @@
 {
   "name": "jp.jonnie-u.assets-racoon",
   "displayName": "Assets Racoon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "unity": "2022.3",
   "description": "Initialize Unity assets for VRChat.",
   "author": {

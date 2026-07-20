@@ -1,12 +1,15 @@
-public static class PathUtility
+namespace AssetsRacoon.Editor
 {
-    public static string NormalizePath(string path)
+    public static class PathUtility
     {
-        if (string.IsNullOrEmpty(path))
+        public static string NormalizePath(string path)
         {
-            return string.Empty;
-        }
+            if (string.IsNullOrEmpty(path))
+            {
+                return string.Empty;
+            }
 
-        return path.Replace('\\', '/');
+            return path.Replace('\\', '/');
+        }
     }
 }
