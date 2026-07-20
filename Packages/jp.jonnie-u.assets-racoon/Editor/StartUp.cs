@@ -17,7 +17,7 @@ namespace AssetsRacoon.Editor
                 return;
             }
             // このプロジェクトで既にセットアップが完了していれば実行しない
-            if (EditorPrefs.GetBool(SetupCompletedKey, false))
+            if (IsSetupCompleted())
             {
                 return;
             }
@@ -26,11 +26,20 @@ namespace AssetsRacoon.Editor
         }
 
         /// <summary>
-        /// セットアップ完了フラグのEditorPrefsキー。
-        /// EditorPrefsはマシン単位で共有されるため、プロジェクト固有のproductGUIDを含めることで
-        /// 別プロジェクトを開いた際に誤って完了扱いにならないようにする。
+        /// セットアップが完了しているかどうかを、Assets配下のフォルダ構成から判定する。
+        /// EditorPrefsはマシン単位のローカル設定であり、クローン先の別マシンには引き継がれない。
+        /// フォルダの有無で判定すれば、クローン先でも判定がリポジトリと一緒に移動する。
         /// </summary>
-        internal static string SetupCompletedKey =>
-            $"AssetsRacoon.SetupCompleted.{PlayerSettings.productGUID}";
+        private static bool IsSetupCompleted()
+        {
+            foreach (string sub in AssetDatabase.GetSubFolders("Assets"))
+            {
+                if (AssetDatabase.IsValidFolder(sub + "/FBX"))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

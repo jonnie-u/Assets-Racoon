@@ -6,6 +6,26 @@ namespace AssetsRacoon.Editor
 {
     public static class TextureNameMatcher
     {
+        // メインテクスチャ以外の用途を示す代表的なサフィックス（部分一致フェーズでのみ除外）
+        private static readonly string[] NonMainSuffixes =
+        {
+            "_normal", "_nrm", "_n", "_bump", "_metallic", "_metal", "_roughness",
+            "_smoothness", "_ao", "_occlusion", "_emission", "_emissive", "_mask",
+            "_spec", "_specular", "_height", "_matcap", "_outline",
+        };
+
+        private static bool IsNonMainTexture(string textureNameLower)
+        {
+            foreach (string suffix in NonMainSuffixes)
+            {
+                if (textureNameLower.EndsWith(suffix))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>マテリアル名に最も適合するテクスチャパスを返す（見つからなければnull）</summary>
         public static string FindBest(string materialName, IReadOnlyList<string> texturePaths)
         {
@@ -27,6 +47,11 @@ namespace AssetsRacoon.Editor
             foreach (string path in texturePaths)
             {
                 string texLower = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                if (IsNonMainTexture(texLower))
+                {
+                    continue;
+                }
+
                 int score = 0;
 
                 if (texLower.Contains(matLower))

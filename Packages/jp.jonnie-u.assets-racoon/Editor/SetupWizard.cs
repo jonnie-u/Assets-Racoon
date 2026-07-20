@@ -147,13 +147,16 @@ namespace AssetsRacoon.Editor
 
             // 書き込みを始める前に、上書き確認をユーザーに委ねる
             // （TextureProcessor等が実行された後だと、キャンセル時に中途半端な状態が残ってしまう）
+            // コピー先のファイル名は元のファイル名をそのまま使わず、アバター名＋拡張子にする
+            // （元のファイル名にはOSによって使用できない文字が含まれている可能性があるため）
+            string fbxFileName = avatarName + Path.GetExtension(selectedFBXPath);
             string destinationPath = PathUtility.NormalizePath(
-                Path.Combine(AvatarPaths.GetFBXFolder(avatarName), Path.GetFileName(selectedFBXPath)));
+                Path.Combine(AvatarPaths.GetFBXFolder(avatarName), fbxFileName));
             if (File.Exists(destinationPath))
             {
                 bool overwrite = EditorUtility.DisplayDialog(
                     Constants.ConfirmTitle,
-                    string.Format(Constants.ConfirmOverwriteFBX, Path.GetFileName(selectedFBXPath)),
+                    string.Format(Constants.ConfirmOverwriteFBX, fbxFileName),
                     Constants.ButtonOverwrite,
                     Constants.DialogCancel);
                 if (!overwrite)
@@ -184,7 +187,6 @@ namespace AssetsRacoon.Editor
                     Debug.LogWarning(Constants.WarnNoVRCSDK);
                 }
 
-                EditorPrefs.SetBool(Startup.SetupCompletedKey, true);
                 Close();
             }
             catch (System.Exception ex)

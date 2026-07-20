@@ -1,5 +1,3 @@
-using System.IO;
-using System.Linq;
 using AssetsRacoon.Editor;
 using NUnit.Framework;
 
@@ -10,13 +8,17 @@ namespace AssetsRacoon.Editor.Tests
         [Test]
         public void SanitizeAvatarName_InvalidChars_Replaced()
         {
+            // クロスプラットフォームの不正文字集合を明示的に判定するようになったため、
+            // OSに依存せず結果を厳密にアサートできる
             string sanitized = AvatarPaths.SanitizeAvatarName("a<b>:c");
+            Assert.AreEqual("a_b__c", sanitized);
+        }
 
-            // 実際に置換される不正文字集合はプラットフォーム依存のため、
-            // 「'_' を含む」かつ「不正文字を含まない」ことのみをアサートする
-            char[] invalid = Path.GetInvalidFileNameChars();
-            Assert.IsTrue(sanitized.Contains('_'));
-            Assert.IsFalse(sanitized.Any(c => invalid.Contains(c)));
+        [Test]
+        public void SanitizeAvatarName_CrossPlatformInvalidChars_Replaced()
+        {
+            string sanitized = AvatarPaths.SanitizeAvatarName("tail:*?");
+            Assert.AreEqual("tail___", sanitized);
         }
 
         [Test]

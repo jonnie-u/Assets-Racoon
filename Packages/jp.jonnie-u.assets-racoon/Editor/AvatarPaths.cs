@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 
 namespace AssetsRacoon.Editor
@@ -23,11 +24,17 @@ namespace AssetsRacoon.Editor
                 return "Avatar";
             }
 
-            char[] invalid = Path.GetInvalidFileNameChars();
+            // WindowsとUnixの双方で使用できない文字を明示的に定義し、OS依存の集合と合わせて判定する
+            // （Path.GetInvalidFileNameChars()はOS依存で、macOS/Linuxでは':'や'*'等のWindowsで
+            //   使用できない文字が含まれないため、これらを明示的に補って両OSで一貫させる）
+            char[] crossPlatformInvalid = { '\\', '/', ':', '*', '?', '"', '<', '>', '|' };
+            var invalid = new HashSet<char>(crossPlatformInvalid);
+            invalid.UnionWith(Path.GetInvalidFileNameChars());
+
             var builder = new System.Text.StringBuilder(rawName.Length);
             foreach (char c in rawName)
             {
-                builder.Append(System.Array.IndexOf(invalid, c) >= 0 ? '_' : c);
+                builder.Append(invalid.Contains(c) ? '_' : c);
             }
 
             string sanitized = builder.ToString().Trim().TrimEnd('.');

@@ -53,5 +53,35 @@ namespace AssetsRacoon.Editor.Tests
             var paths = new List<string> { "Assets/T/sub/body.png" };
             Assert.AreEqual("Assets/T/sub/body.png", TextureNameMatcher.FindBest("body", paths));
         }
+
+        [Test]
+        public void FindBest_NonMainSuffix_ExcludedFromPartialMatch()
+        {
+            var paths = new List<string> { "Assets/T/body_normal.png", "Assets/T/body_color.png" };
+            Assert.AreEqual("Assets/T/body_color.png", TextureNameMatcher.FindBest("body", paths));
+        }
+
+        [Test]
+        public void FindBest_OnlyNonMainCandidates_ReturnsNull()
+        {
+            var paths = new List<string> { "Assets/T/body_normal.png" };
+            Assert.IsNull(TextureNameMatcher.FindBest("body", paths));
+        }
+
+        [Test]
+        public void FindBest_SuffixCheckUsesEndsWith()
+        {
+            // "_night" は "_n" を含むが末尾一致ではないため除外されない
+            var paths = new List<string> { "Assets/T/body_night.png" };
+            Assert.AreEqual("Assets/T/body_night.png", TextureNameMatcher.FindBest("body", paths));
+        }
+
+        [Test]
+        public void FindBest_ExactMatch_NotAffectedByExclusion()
+        {
+            // 完全一致フェーズ（フェーズ①）は部分一致の除外ロジックの影響を受けない
+            var paths = new List<string> { "Assets/T/body_normal.png" };
+            Assert.AreEqual("Assets/T/body_normal.png", TextureNameMatcher.FindBest("body_normal", paths));
+        }
     }
 }

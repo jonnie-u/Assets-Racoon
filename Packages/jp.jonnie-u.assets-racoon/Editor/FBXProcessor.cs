@@ -25,7 +25,10 @@ namespace AssetsRacoon.Editor
             DirectoryUtility.CreateIfNotExists(destinationDirectory);
             DirectoryUtility.CreateIfNotExists(materialsDirectory);
 
-            string fileName = Path.GetFileName(fbxPath);
+            // 元のファイル名をそのまま使わず、アバター名＋拡張子にする
+            // （元のファイル名にはOSによって使用できない文字が含まれている可能性があるため。
+            //   SetupWizardの事前チェックと同じ規則で構築するため、両者のパスは一致する）
+            string fileName = avatarName + Path.GetExtension(fbxPath);
             string destinationPath = PathUtility.NormalizePath(Path.Combine(destinationDirectory, fileName));
 
             File.Copy(fbxPath, destinationPath, true);
