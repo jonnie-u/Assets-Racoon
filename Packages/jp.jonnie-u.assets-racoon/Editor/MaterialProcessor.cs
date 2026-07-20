@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -47,7 +46,7 @@ namespace AssetsRacoon.Editor
                     mat.shader = shader;
                 }
 
-                string matchedPath = FindBestTextureMatch(mat.name, texturePaths);
+                string matchedPath = TextureNameMatcher.FindBest(mat.name, texturePaths);
                 if (matchedPath == null)
                 {
                     Debug.Log($"マテリアル「{mat.name}」に一致するテクスチャが見つかりませんでした。");
@@ -66,47 +65,6 @@ namespace AssetsRacoon.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("マテリアルへのシェーダー・テクスチャ割り当てが完了しました。");
-        }
-
-        private static string FindBestTextureMatch(string materialName, List<string> texturePaths)
-        {
-            // ① 大文字小文字を無視した完全一致
-            string exact = texturePaths.FirstOrDefault(path => string.Equals(
-                Path.GetFileNameWithoutExtension(path),
-                materialName,
-                System.StringComparison.OrdinalIgnoreCase));
-            if (exact != null)
-            {
-                return exact;
-            }
-
-            // ② 双方向の部分一致（重なりが最長のものを優先）
-            string best = null;
-            int bestScore = 0;
-            string matLower = materialName.ToLowerInvariant();
-
-            foreach (string path in texturePaths)
-            {
-                string texLower = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
-                int score = 0;
-
-                if (texLower.Contains(matLower))
-                {
-                    score = matLower.Length;
-                }
-                else if (matLower.Contains(texLower))
-                {
-                    score = texLower.Length;
-                }
-
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = path;
-                }
-            }
-
-            return best;
         }
     }
 }
