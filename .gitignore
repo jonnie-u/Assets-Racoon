@@ -62,3 +62,7 @@ crashlytics-build.properties
 Assets/PackageMakerWindowData.asset*
 .idea
 .vscode
+
+# VPM resolver が取得する VRChat SDK（リポジトリにはコミットしない）
+/Packages/com.vrchat.avatars/
+/Packages/com.vrchat.base/
